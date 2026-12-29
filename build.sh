@@ -78,6 +78,9 @@ run_public_build() {
         build
     )
 
+    if [[ -n "${FLUIDVOICE_TINYASR_ROOT:-}" ]]; then
+        build_args+=(-jobs 2 "TINYASR_ROOT=${FLUIDVOICE_TINYASR_ROOT}" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES)
+    fi
     cd "${PROJECT_DIR}"
 
     if [ "${signing_mode}" = "unsigned" ]; then

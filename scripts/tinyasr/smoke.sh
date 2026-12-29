@@ -11,11 +11,15 @@ for tool in git cargo swiftc ffmpeg gzip; do
 done
 root=$(cd "$(dirname "$0")/../.." && pwd)
 revision=c2e03f26442ab2e4b9e14c3919a85eede2f86d84
-bash "$root/scripts/tinyasr/build.sh" engine
-cache="$root/DerivedData/TinyASR/$revision"
+cache="${TINYASR_TEST_CACHE:-$root/DerivedData/TinyASR/$revision}"
+if [[ -z ${TINYASR_TEST_CACHE:-} ]]; then bash "$root/scripts/tinyasr/build.sh" engine; fi
 for asset in "$model" silero_vad.onnx; do
     if [[ ! -s "$cache/$asset" ]]; then
-        git -C "$cache/source" show "$revision:models/$asset.gz" | gzip -dc > "$cache/$asset.tmp"
+        if [[ -s "$cache/$asset.gz" ]]; then
+            gzip -dc "$cache/$asset.gz" > "$cache/$asset.tmp"
+        else
+            git -C "$cache/source" show "$revision:models/$asset.gz" | gzip -dc > "$cache/$asset.tmp"
+        fi
         mv "$cache/$asset.tmp" "$cache/$asset"
     fi
 done

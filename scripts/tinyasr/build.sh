@@ -16,10 +16,9 @@ cargo build --jobs 2 --offline --release --features c-api --manifest-path "$src/
 cp "$src/include/tinyasr.h" "$cache/include/"
 echo 'module CTinyASR { header "tinyasr.h" link "tinyasr" export * }' > "$cache/include/module.modulemap"
 [[ ${1:-} != engine ]] || exit 0
-xcodebuild -jobs 2 -project Fluid.xcodeproj -scheme Fluid -configuration Debug \
-    -destination 'platform=macOS,arch=arm64' -derivedDataPath DerivedData \
-    "TINYASR_ROOT=$cache" build "$@"
-app="DerivedData/Build/Products/Debug/FluidVoice Debug.app"
+export FLUIDVOICE_TINYASR_ROOT="$cache"
+bash build.sh "${1:-public}"
+app="${FLUIDVOICE_DERIVED_DATA_PATH:-$PWD/DerivedData}/Build/Products/Debug/FluidVoice Debug.app"
 binary="$app/Contents/MacOS/FluidVoice Debug"
 if [[ -f "$binary.debug.dylib" ]]; then binary="$binary.debug.dylib"; fi
 nm "$binary" | grep '_tinyasr_load_file$' >/dev/null

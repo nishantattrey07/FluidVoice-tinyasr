@@ -134,9 +134,15 @@ actor TinyASREngine {
         let input = try FileHandle(forReadingFrom: file)
         defer { try? input.close() }
         var hash = SHA256()
-        while let data = try input.read(upToCount: 65536), !data.isEmpty {
+        // Release Foundation buffers before the Rust loader allocates the model.
+        while true {
             try Task.checkCancellation()
-            hash.update(data: data)
+            let finished = try autoreleasepool {
+                guard let data = try input.read(upToCount: 65536), !data.isEmpty else { return true }
+                hash.update(data: data)
+                return false
+            }
+            if finished { break }
         }
         guard hash.finalize().map({ String(format: "%02x", $0) }).joined() == expected else {
             throw TinyASRError(message: "Delete the damaged TinyASR model and download it again.")
