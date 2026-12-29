@@ -173,6 +173,24 @@ EOF
         --preserve-metadata=identifier,requirements,flags "${ctranscribe_framework}"
 
     entitlements_file="$(mktemp -t fluidvoice-entitlements)"
+    # A copied Debug app must load embedded frameworks without opening the build directory.
+    if [[ -n "${FLUIDVOICE_TINYASR_ROOT:-}" ]]; then
+        local main_binary="${app_path}/Contents/MacOS/FluidVoice Debug"
+        local media="${app_path}/Contents/Frameworks/MediaRemoteAdapter.framework"
+        local binary package_path sign_target
+        for binary in "$main_binary" "$main_binary.debug.dylib" "$media/Versions/A/MediaRemoteAdapter"; do
+            [[ -f "$binary" ]] || continue
+            package_path=$(otool -l "$binary" | sed -n 's/^ *path \(\/.*\/PackageFrameworks\) (offset [0-9]*)$/\1/p')
+            [[ -n "$package_path" ]] || continue
+            install_name_tool -delete_rpath "$package_path" "$binary"
+            [[ "$binary" != "$main_binary" ]] || continue
+            sign_target="$binary"
+            if [[ "$binary" == "$media/"* ]]; then sign_target="$media"; fi
+            codesign --force --sign "$signing_identity_hash" --timestamp=none \
+                --preserve-metadata=identifier,entitlements,requirements,flags "$sign_target"
+        done
+    fi
+
     if ! codesign --display --entitlements :- "${app_path}" > "${entitlements_file}" 2>/dev/null; then
         rm -f "${entitlements_file}"
         echo "Unable to read existing app entitlements: ${app_path}" >&2

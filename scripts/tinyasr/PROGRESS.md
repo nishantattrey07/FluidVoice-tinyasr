@@ -85,3 +85,9 @@ App startup, idle and active memory, total CPU and shortcut-to-insertion latency
 The Xcode test host stalled during dynamic loading in Documents. After build-for-testing, I applied the project signing step and copied the test products to a temporary folder. I ran test-without-building with the generated xctestrun file.
 
 All four selected tests passed with no skips. DictationE2ETests/testTinyASREnglishThroughASRService took 0.356 seconds. It used the installed English model, the app speech service and dictation_fixture.wav. It checked for "hello" and "fluid". It did not check the product name. The other tests covered shortcut routing, key labels and accessibility preparation. None used the microphone or inserted text into another app.
+
+## Installed app
+
+The signed public build passed. The copied app stalled in the dynamic loader even in the user Applications folder. Removing the absolute PackageFrameworks paths and signing again resolved startup. The build script now applies this correction to signed TinyASR builds. The signing step passed strict verification on a separate build product.
+
+The installed copy is at ~/Applications/FluidVoice Debug.app. It opened at the permissions page with tinyasr-en saved. Both Microphone and Accessibility showed Needed. Continue was disabled. Live shortcut capture and insertion remain unverified.
