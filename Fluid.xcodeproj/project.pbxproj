@@ -1168,6 +1168,9 @@
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.FluidApp.FluidDictationIntegrationTests;
 				PRODUCT_NAME = FluidDictationIntegrationTests;
+				TINYASR_ROOT = "$(PROJECT_TEMP_DIR)/TinyASRDisabled";
+				SWIFT_INCLUDE_PATHS = "$(inherited) \"$(TINYASR_ROOT)/include\"";
+				LIBRARY_SEARCH_PATHS = "$(inherited) \"$(TINYASR_ROOT)/target/release\"";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FluidVoice Debug.app/Contents/MacOS/FluidVoice Debug";
@@ -1193,6 +1196,9 @@
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.FluidApp.FluidDictationIntegrationTests;
 				PRODUCT_NAME = FluidDictationIntegrationTests;
+				TINYASR_ROOT = "$(PROJECT_TEMP_DIR)/TinyASRDisabled";
+				SWIFT_INCLUDE_PATHS = "$(inherited) \"$(TINYASR_ROOT)/include\"";
+				LIBRARY_SEARCH_PATHS = "$(inherited) \"$(TINYASR_ROOT)/target/release\"";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FluidVoice.app/Contents/MacOS/FluidVoice";
 			};

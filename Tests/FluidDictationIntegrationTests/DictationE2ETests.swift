@@ -1622,6 +1622,19 @@ extension DictationE2ETests {
         XCTAssertEqual(state.customWords.map(\.aliases), [[], []])
     }
 
+    func testTinyASREnglishThroughASRService() async throws {
+        try XCTSkipUnless(TinyASRLanguage.supported, "Build the host with TinyASR.")
+        let language = TinyASRLanguage.en
+        try XCTSkipUnless(language.installed(at: language.directory), "Install TinyASR English first.")
+        try XCTSkipUnless(SettingsStore.shared.selectedSpeechModel == .tinyASREnglish,
+                          "Select TinyASR English before running this test.")
+        let samples = try AudioFixtureLoader.load16kMonoFloatSamples(named: "dictation_fixture", ext: "wav")
+        let service = ASRService()
+        let result = try await service.transcribeSamplesForAPI(samples)
+        let text = Self.normalize(result.text)
+        XCTAssertTrue(text.contains("hello") && text.contains("fluid"), result.text)
+    }
+
     func testDictationEndToEnd_whisperTiny_transcribesFixture() async throws {
         // Arrange
         let modelDirectory = Self.modelDirectoryForRun()

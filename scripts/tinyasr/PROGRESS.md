@@ -1,6 +1,17 @@
 # TinyASR integration status
 
-The decoder works locally. The FluidVoice app build remains blocked.
+The signed Xcode Debug build now succeeds on Apple Silicon. Live dictation still needs user permission.
+
+## 30 December 2026
+
+- Installed the Xcode Metal toolchain. Package resolution succeeded with normal Xcode settings.
+- Used the local Apple Development team. Enabled dead code stripping for TinyASR builds to resolve the duplicate Rust personality symbol.
+- Confirmed the native load symbol in the debug library. The project signing step repairs the embedded CTranscribe framework.
+- Added the TinyASR module and library paths to the integration test target. Both native language checks passed.
+- In the earlier SwiftPM app, activated English, Hindi and English again. The app saved tinyasr-en.
+- Setup showed both permissions as needed. Choose Allow for the microphone. Choose Open Settings for Accessibility and enable FluidVoice Debug.
+- After setup, use a blank TextEdit document. Check the shortcut, recording indicator, final text and history. Check that cancellation inserts nothing.
+
 
 ## Build record
 
@@ -21,7 +32,7 @@ TINYASR_TEST_CACHE="$PWD/DerivedData/native" bash scripts/tinyasr/check.sh
 FLUIDVOICE_TINYASR_ROOT="$PWD/DerivedData/native" bash build.sh public
 ```
 
-The next engineering step is to compile and launch the complete app and run its integration tests.
+The following notes describe the earlier isolated checks.
 The project file passed plutil. Changed Swift sources passed parsing. The provider compiled with the
 real TranscriptionProvider protocol and MainActor default isolation. The isolated harness used two
 placeholder types for unrelated dictionary metadata. It loaded the installed English, Hindi and English
@@ -68,3 +79,9 @@ App startup, idle and active memory, total CPU and shortcut-to-insertion latency
 - [ ] Measure active and peak memory, CPU, insertion latency and memory after repeated switches.
 - [ ] Switch to an existing engine and back. Run the app regression suite.
 - [ ] Test Fluid Intelligence cleanup separately if the private build becomes available.
+
+## Hosted verification
+
+The Xcode test host stalled during dynamic loading in Documents. After build-for-testing, I applied the project signing step and copied the test products to a temporary folder. I ran test-without-building with the generated xctestrun file.
+
+All four selected tests passed with no skips. DictationE2ETests/testTinyASREnglishThroughASRService took 0.356 seconds. It used the installed English model, the app speech service and dictation_fixture.wav. It checked for "hello" and "fluid". It did not check the product name. The other tests covered shortcut routing, key labels and accessibility preparation. None used the microphone or inserted text into another app.

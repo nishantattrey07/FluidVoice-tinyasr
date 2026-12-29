@@ -79,7 +79,7 @@ run_public_build() {
     )
 
     if [[ -n "${FLUIDVOICE_TINYASR_ROOT:-}" ]]; then
-        build_args+=(-jobs 2 "TINYASR_ROOT=${FLUIDVOICE_TINYASR_ROOT}" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES)
+        build_args+=(-jobs 2 "TINYASR_ROOT=${FLUIDVOICE_TINYASR_ROOT}" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES DEAD_CODE_STRIPPING=YES)
     fi
     cd "${PROJECT_DIR}"
 
