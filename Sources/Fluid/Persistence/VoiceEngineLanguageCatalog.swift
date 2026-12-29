@@ -188,6 +188,7 @@ enum VoiceEngineLanguageCatalog {
 
     /// The language the selected model's own setting fixes, or nil when the model detects it.
     static func boundLanguageID(settings: SettingsStore) -> String? {
+        if let language = settings.selectedSpeechModel.tinyLanguage { return language.rawValue }
         switch self.binding(for: settings.selectedSpeechModel, settings: settings) {
         case .automatic, .cohereV2(.auto), .nemotron(.auto): return nil
         case let .whisper(code): return code
@@ -278,6 +279,10 @@ enum VoiceEngineLanguageCatalog {
             routes.append(Self.route(language, .fluidParakeetMini, .automatic))
             routes.append(Self.route(language, .fluidParakeetPico, .automatic))
             routes.append(Self.route(language, .fluidParakeetPro, .automatic))
+        }
+
+        if TinyASRLanguage.supported, let tiny = TinyASRLanguage(rawValue: language.id) {
+            routes.append(Self.route(language, tiny == .en ? .tinyASREnglish : .tinyASRHindi, .automatic))
         }
 
         if let indic = IndicLanguage(rawValue: language.id) {

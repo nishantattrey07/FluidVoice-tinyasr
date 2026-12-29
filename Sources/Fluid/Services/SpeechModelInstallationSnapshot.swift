@@ -20,6 +20,7 @@ final class SpeechModelInstallationSnapshot: ObservableObject {
             case realtime(folder: String, requiredModels: [String])
             case cohere(ExternalCoreMLASRModelSpec, storedPath: String?)
             case cohereV2(CohereV2SpeechModelCatalog.Descriptor, fastMode: Bool = false)
+            case tinyASR(TinyASRLanguage)
             case indic
             case nemotron(folder: String)
             case whisper(file: String, expectedBytes: Int64)
@@ -234,6 +235,8 @@ final class SpeechModelInstallationSnapshot: ObservableObject {
                 kind = .cohereV2(descriptor, fastMode: SettingsStore.shared.cohereV2FastModePreference(for: model) != false && CohereV2SpeechModelCatalog.fastModeIsSupported)
             } else if let spec = model.externalCoreMLSpec {
                 kind = .cohere(spec, storedPath: SettingsStore.shared.storedExternalCoreMLArtifactsPath(for: model))
+            } else if let language = model.tinyLanguage {
+                kind = .tinyASR(language)
             } else if let file = model.whisperModelFile {
                 kind = .whisper(file: file, expectedBytes: model.expectedDownloadBytes)
             } else {
@@ -321,6 +324,8 @@ final class SpeechModelInstallationSnapshot: ObservableObject {
                     cohereCoreMLInstalled.insert(probe.modelID)
                 }
                 exists = (fastMode && fastModeInstalled.contains(probe.modelID)) || cohereCoreMLInstalled.contains(probe.modelID)
+            case let .tinyASR(language):
+                exists = language.installed(at: language.directory)
             case .indic:
                 exists = IndicArchive.shared.isInstalled(in: models)
             case let .nemotron(folder):

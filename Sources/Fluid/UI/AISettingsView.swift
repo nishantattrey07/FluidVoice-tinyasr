@@ -71,6 +71,7 @@ enum ModelSortOption: String, CaseIterable, Identifiable {
 
 enum SpeechProviderFilter: String, CaseIterable, Identifiable {
     case all = "All"
+    case tinyASR = "TinyASR"
     case bodhan = "Bodhan AI"
     case nvidia = "NVIDIA"
     case apple = "Apple"

@@ -71,7 +71,7 @@ struct SpeechModelPicker<Back: View>: View {
         ModelPickerPage(title: "Speech model", back: self.back) {
             if let memory = self.memoryText { Text("This Mac: \(memory) ·") }
             FluidDropdownPicker("Provider", selectedTitle: self.viewModel.providerFilter == .all ? "All providers" : self.viewModel.providerFilter.displayName, selection: self.$viewModel.providerFilter) {
-                ForEach(SpeechProviderFilter.allCases) { Text($0.displayName).tag($0) }
+                ForEach(SpeechProviderFilter.allCases.filter { $0 != .tinyASR || TinyASRLanguage.supported }) { Text($0.displayName).tag($0) }
             }
             .fluidDropdownStyle(appearance: .text)
             Text("Sort by:")

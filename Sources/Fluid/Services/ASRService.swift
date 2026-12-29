@@ -1110,6 +1110,7 @@ final class ASRService: ObservableObject {
     private var parakeetRealtimeProvider: ParakeetRealtimeProvider?
     private var externalCoreMLProvider: ExternalCoreMLTranscriptionProvider?
     private var cohereV2Providers: [SettingsStore.SpeechModel: CohereV2Provider] = [:]
+    private var tinyProvider: (language: TinyASRLanguage, provider: TranscriptionProvider)?
     private var indicProvider: IndicProvider?
     private var nemotronProviders: [NemotronProvider.Mode: NemotronProvider] = [:]
     private var whisperProvider: WhisperProvider?
@@ -1226,6 +1227,7 @@ final class ASRService: ObservableObject {
         self.parakeetRealtimeProvider = nil
         self.externalCoreMLProvider = nil
         self.cohereV2Providers.removeAll()
+        self.tinyProvider = nil
         self.indicProvider = nil
         self.nemotronProviders.removeAll()
         self.whisperProvider = nil
@@ -1259,6 +1261,14 @@ final class ASRService: ObservableObject {
             return self.getFluidAudioProvider()
         case .parakeetRealtime:
             return self.getParakeetRealtimeProvider()
+        #if canImport(CTinyASR)
+        case .tinyASREnglish, .tinyASRHindi:
+            let language: TinyASRLanguage = model == .tinyASREnglish ? .en : .hi
+            if let cached = tinyProvider, cached.language == language { return cached.provider }
+            let provider = TinyASRProvider(directory: language.directory, language: language)
+            self.tinyProvider = (language, provider)
+            return provider
+        #endif
         case .indic:
             if let indicProvider { return indicProvider }
             let provider = IndicProvider()
@@ -1413,6 +1423,11 @@ final class ASRService: ObservableObject {
             return ExternalCoreMLTranscriptionProvider(modelOverride: model)
         case .cohereV2, .cohereV2Nano:
             return CohereV2Provider(model: model)
+        #if canImport(CTinyASR)
+        case .tinyASREnglish, .tinyASRHindi:
+            let language: TinyASRLanguage = model == .tinyASREnglish ? .en : .hi
+            return TinyASRProvider(directory: language.directory, language: language)
+        #endif
         case .indic:
             return IndicProvider()
         case .nemotronOffline, .nemotronStreaming, .nemotronStreaming320:
@@ -1631,6 +1646,7 @@ final class ASRService: ObservableObject {
         self.parakeetRealtimeProvider = nil
         self.externalCoreMLProvider = nil
         self.cohereV2Providers.removeAll()
+        self.tinyProvider = nil
         self.indicProvider = nil
         self.nemotronProviders.removeAll()
         self.whisperProvider = nil
@@ -4349,6 +4365,7 @@ final class ASRService: ObservableObject {
         self.parakeetRealtimeProvider = nil
         self.externalCoreMLProvider = nil
         self.cohereV2Providers.removeAll()
+        self.tinyProvider = nil
         self.indicProvider = nil
         self.nemotronProviders.removeAll()
         self.whisperProvider = nil
@@ -6974,6 +6991,9 @@ final class ASRService: ObservableObject {
                 throw CancellationError()
             }
             // Free memory can change independently of the model. Deleting its files cannot fix it.
+            #if canImport(CTinyASR)
+            if provider is TinyASRProvider { throw error }
+            #endif
             if provider is IndicProvider { throw error }
             if error is WhisperProvider.InsufficientMemoryError { throw error }
             if let compact = provider as? FluidAudioProvider, compact.preservesInstalledCompactWeights {
@@ -7122,6 +7142,7 @@ final class ASRService: ObservableObject {
     }
 
     private func cachedDeletionProvider(for model: SettingsStore.SpeechModel) -> TranscriptionProvider {
+        if let cached = tinyProvider, cached.language == model.tinyLanguage { return cached.provider }
         if model == .indic, let indicProvider { return indicProvider }
         // Nemotron keeps providers for both modes; retire the target's existing instance.
         if model == .nemotronOffline || model == .nemotronStreaming || model == .nemotronStreaming320,
