@@ -1,6 +1,6 @@
 # TinyASR integration status
 
-The signed Xcode Debug build now succeeds on Apple Silicon. Live dictation still needs user permission.
+The signed Xcode Debug build now succeeds on Apple Silicon. Setup is complete. Live microphone capture and insertion still need verification.
 
 ## 30 December 2026
 
@@ -9,7 +9,7 @@ The signed Xcode Debug build now succeeds on Apple Silicon. Live dictation still
 - Confirmed the native load symbol in the debug library. The project signing step repairs the embedded CTranscribe framework.
 - Added the TinyASR module and library paths to the integration test target. Both native language checks passed.
 - In the earlier SwiftPM app, activated English, Hindi and English again. The app saved tinyasr-en.
-- Setup showed both permissions as needed. Choose Allow for the microphone. Choose Open Settings for Accessibility and enable FluidVoice Debug.
+- Setup initially requested both permissions. Check their current status if recording or insertion fails.
 - After setup, use a blank TextEdit document. Check the shortcut, recording indicator, final text and history. Check that cancellation inserts nothing.
 
 
@@ -90,4 +90,11 @@ All four selected tests passed with no skips. DictationE2ETests/testTinyASREngli
 
 The signed public build passed. The copied app stalled in the dynamic loader even in the user Applications folder. Removing the absolute PackageFrameworks paths and signing again resolved startup. The build script now applies this correction to signed TinyASR builds. The signing step passed strict verification on a separate build product.
 
-The installed copy is at ~/Applications/FluidVoice Debug.app. It opened at the permissions page with tinyasr-en saved. Both Microphone and Accessibility showed Needed. Continue was disabled. Live shortcut capture and insertion remain unverified.
+The installed copy at `~/Applications/FluidVoice Debug.app` passed strict signature verification and was running at inspection.
+The user reached the optional cleanup step. Selecting “I’ll set it up later” opened the dashboard.
+Speech & AI showed TinyASR English on device. The saved settings confirmed completed onboarding and skipped AI setup.
+
+The user reported a blank recording overlay in Basic mode. TinyASR currently supplies final text only.
+Check layout separately from recognition. Discuss cleanup options before redesigning the overlay.
+The public build lacks the private Fluid Intelligence provider. The underlying base model remains unidentified.
+The next acceptance check is a real shortcut recording in TextEdit, followed by insertion, history, clipboard restoration and cancellation.
